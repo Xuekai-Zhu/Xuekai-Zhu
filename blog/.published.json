@@ -1,0 +1,11 @@
+{
+  "generator": "jingdu publish-homepage.mjs",
+  "note": "The files in this folder that the publish script created. A later run deletes the ones it no longer needs, and nothing else.",
+  "files": [
+    "deep-work.html",
+    "fix-life.html",
+    "index.html",
+    "perplexity.html",
+    "reader.html"
+  ]
+}
