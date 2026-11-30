@@ -5,8 +5,10 @@
     "deep-work.html",
     "fix-life.html",
     "index.html",
+    "looped-transformers.html",
     "perplexity.html",
     "post-training.html",
-    "reader.html"
+    "reader.html",
+    "rl-three.html"
   ]
 }

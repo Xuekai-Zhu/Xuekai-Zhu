@@ -287,6 +287,8 @@ html:not(.js) .js-only { display: none !important; }
 .pill:hover { background: var(--f2); border-color: var(--k); color: var(--k); }
 .pill[aria-pressed="true"] { background: var(--k); color: var(--g); border-color: var(--k); }
 @media (pointer: coarse) { .pill { min-height: 44px; } }
+/* a slide scaled down to fit a very small phone (--fit below 1, about 320px wide) shrinks its pills with it; their touch area stays 44px on screen */
+@media (pointer: coarse) { .pill { position: relative; } .pill::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: calc(44px / var(--fit, 1)); margin-top: calc(-22px / var(--fit, 1)); } }
 [data-scene] :focus-visible { outline-color: var(--k); }
 
 /* ---------- visuals: shared SVG roles (label sizes compensated by --s) ---------- */
