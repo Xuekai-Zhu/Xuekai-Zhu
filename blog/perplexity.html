@@ -1,9 +1,13 @@
 <!DOCTYPE html>
 <html lang="zh-CN" data-site="blog">
 <head>
+<script>/* jingdu theme: light by default; the reader's choice is kept in localStorage 'jingdu-theme' */
+(function () { var d = document.documentElement, t = 'light';
+  try { var s = localStorage.getItem('jingdu-theme'); if (s === 'dark' || s === 'light') t = s; } catch (e) {}
+  if (d.getAttribute('data-theme') !== 'dark' && d.getAttribute('data-theme') !== 'light') d.setAttribute('data-theme', t);
+}());</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
 <title>困惑度与智能 · 图解《Perplexity and Intelligence》</title>
 <meta name="description" content="中文图解：OpenAI 首次公开预训练损失曲线，主张用困惑度衡量 AI 进展并约定共同上限。">
 <style>
@@ -55,30 +59,29 @@
   --t-fast: .18s;  --t-mid: .6s;  --t-slow: 1.1s;
 }
 
-@media not all {
-  :root {
-    color-scheme: dark;
-    --paper:   #131416;
-    --paper-2: #1B1C1F;
-    --paper-3: #232428;
-    --ink:     #E8EAED;
-    --ink-2:   #C4C7CC;
-    --ink-3:   #9AA0A6;
-    --ink-4:   #7A7F85;
-    --rule:    #3C4043;
-    --rule-2:  #2A2B2F;
-    --accent:       #8AB4F8;
-    --accent-hover: #AECBFA;
-    --accent-soft:  rgba(138, 180, 248, .12);
-    --link-line:    rgba(138, 180, 248, .40);
-    --pill: #2B3A55;  --pill-2: #34476A;  --pill-ink: #D3E3FD;
-    --tint: #1F2A3D;  --tint-ink: #AECBFA;
-    --data:      #F59E3B;
-    --data-ink:  #FBBC6B;
-    --data-soft: rgba(245, 158, 59, .13);
-    --hl-row:    rgba(245, 158, 59, .10);
-    --shadow: 0 8px 22px rgba(0, 0, 0, .5);
-  }
+/* Dark is opt-in: the reader toggles it (design/theme.html, THEME CONTRACT). Light is the default whatever the OS. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper:   #131416;
+  --paper-2: #1B1C1F;
+  --paper-3: #232428;
+  --ink:     #E8EAED;
+  --ink-2:   #C4C7CC;
+  --ink-3:   #9AA0A6;
+  --ink-4:   #7A7F85;
+  --rule:    #3C4043;
+  --rule-2:  #2A2B2F;
+  --accent:       #8AB4F8;
+  --accent-hover: #AECBFA;
+  --accent-soft:  rgba(138, 180, 248, .12);
+  --link-line:    rgba(138, 180, 248, .40);
+  --pill: #2B3A55;  --pill-2: #34476A;  --pill-ink: #D3E3FD;
+  --tint: #1F2A3D;  --tint-ink: #AECBFA;
+  --data:      #F59E3B;
+  --data-ink:  #FBBC6B;
+  --data-soft: rgba(245, 158, 59, .13);
+  --hl-row:    rgba(245, 158, 59, .10);
+  --shadow: 0 8px 22px rgba(0, 0, 0, .5);
 }
 
 /* ---------- base ---------- */
@@ -182,6 +185,22 @@ table.data-table { width: 100%; border-collapse: collapse; font-size: 15px; font
   .btn, .btn-ghost, .btn-replay { display: none !important; }
   .js .reveal:not(.in) { opacity: 1; transform: none; }
 }
+
+/* ---- THEME CONTRACT (design/theme.html, part 2) ---- */
+
+:root { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+.theme-toggle { -webkit-appearance: none; appearance: none; display: inline-grid; place-items: center;
+  width: 40px; height: 40px; padding: 0; border: 0; border-radius: 999px; background: transparent;
+  color: var(--ink-2); cursor: pointer; transition: color var(--t-fast, .18s), background-color var(--t-fast, .18s); }
+.theme-toggle:hover { color: var(--accent); background: var(--accent-soft); }
+.theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.theme-toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round; }
+:root[data-theme="dark"] .theme-toggle .i-moon, :root:not([data-theme="dark"]) .theme-toggle .i-sun { display: none; }
+@media (pointer: coarse) { .theme-toggle { width: 44px; height: 44px; } }
+:root[data-embedded] .theme-toggle:not([data-shell-toggle]), :root[data-embedded] [data-home-link] { display: none !important; }
+@media print { .theme-toggle, [data-home-link] { display: none !important; } }
 
 /* =====================================================================
    困惑度与智能 · page CSS (after fonts.css + foundation.css)
@@ -765,13 +784,32 @@ svg text { text-spacing-trim: normal; }
 /* no one-character last lines in captions, deks and list text (figcaption and li are not <p>) */
 .fig-cap, .fig-dek, .fig-foot > span, .keys span, .trio span, .cav span, .recap span, .lims p, .voices li, .gloss dd, .notes li, .has-not li, .rsi p { text-wrap: pretty; }
 
+/* ---- THEME CONTRACT (design/theme.html, part 3): where this page keeps the toggle and the home link ----
+   The toggle sits in the head label (first screen) and in the sticky section bar (while reading). Inside the
+   collection both are hidden (the collection's own toggle drives the page), so the bar keeps its full width. */
+.theme-toggle[hidden] { display: none !important; }
+.hd .lab { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+.hd .lab > span { flex: 1 1 0; min-width: 0; }
+.hd .lab .tnum { white-space: nowrap; }
+.hd [data-home-link][hidden] { display: none; }
+.hd [data-home-link]:not([hidden]) { display: inline-flex; align-items: center; min-height: 44px; margin: -12px 0; border: 0; color: var(--accent); font-weight: 600; }
+.hd .theme-toggle { flex: none; align-self: flex-start; margin: -12px 0 -12px auto; }
+.sb-in { display: flex; align-items: center; gap: 6px; background: linear-gradient(var(--rule), var(--rule)) 0 100% / 100% 1px no-repeat; }
+.secbar ol { flex: 1 1 auto; min-width: 0; margin: 0 0 0 -8px; background: none; }
+.secbar .theme-toggle { flex: none; }
+
 </style>
 </head>
 <body>
 <div class="page">
 
 <header class="hd col">
-  <p class="lab">图解 · OpenAI 博客 · <span class="tnum">2026-11-22</span></p>
+  <p class="lab"><a data-home-link hidden>← 好文精读</a><span>图解 · OpenAI 博客 · <span class="tnum">2026-11-22</span></span><button type="button" class="theme-toggle" data-theme-toggle hidden aria-pressed="false" aria-label="切换到深色" title="切换到深色">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path class="i-moon" d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/>
+    <g class="i-sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></g>
+  </svg>
+</button></p>
   <h1>困惑度与智能</h1>
   <p class="en-title">Perplexity and Intelligence <span class="by"><i>· </i>Jakub Pachocki（OpenAI 首席科学家）</span></p>
   <p class="standfirst">OpenAI 首次公开了自家基础模型的预训练损失曲线。作者主张：用困惑度（perplexity）这个朴素的指标衡量 AI 的进展，并以它为基础，给全行业约定「共同上限」。</p>
@@ -842,6 +880,7 @@ svg text { text-spacing-trim: normal; }
 </ol>
 
 <nav class="secbar" aria-label="章节">
+  <div class="sb-in">
   <ol>
     <li><a href="#s1">三步</a></li>
     <li><a href="#s2">困惑度</a></li>
@@ -854,6 +893,13 @@ svg text { text-spacing-trim: normal; }
     <li><a href="#s9">回顾与自测</a></li>
     <li><a href="#s10">术语与来源</a></li>
   </ol>
+  <button type="button" class="theme-toggle" data-theme-toggle hidden aria-pressed="false" aria-label="切换到深色" title="切换到深色">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path class="i-moon" d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/>
+    <g class="i-sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></g>
+  </svg>
+</button>
+  </div>
 </nav>
 
 <!-- ============ 01 ============ -->
@@ -2407,6 +2453,48 @@ window.addEventListener('resize', function () {
 if (D.fonts && D.fonts.ready) D.fonts.ready.then(function () { relayout(); });
 })();
 
+</script>
+<script>
+(function () {
+  var d = document.documentElement, KEY = 'jingdu-theme';
+  function get() { return d.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; }
+  function paint(t) {
+    var bs = document.querySelectorAll('[data-theme-toggle]');
+    for (var i = 0; i < bs.length; i++) {
+      var label = t === 'dark' ? '切换到浅色' : '切换到深色';
+      bs[i].setAttribute('aria-pressed', String(t === 'dark'));
+      bs[i].setAttribute('aria-label', label); bs[i].title = label;
+    }
+  }
+  function set(t, save) {
+    t = t === 'dark' ? 'dark' : 'light';
+    d.setAttribute('data-theme', t); paint(t);
+    if (save) { try { localStorage.setItem(KEY, t); } catch (e) {} }
+    try { window.dispatchEvent(new CustomEvent('jingdu-theme', { detail: t })); } catch (e) {}
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest && e.target.closest('[data-theme-toggle]');
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    set(get() === 'dark' ? 'light' : 'dark', true);
+  }, true);
+  window.addEventListener('storage', function (e) {
+    if (e.key === KEY && (e.newValue === 'dark' || e.newValue === 'light') && !d.hasAttribute('data-embedded')) set(e.newValue, false);
+  });
+  var beforePrint = null;
+  window.addEventListener('beforeprint', function () { beforePrint = get(); if (beforePrint === 'dark') d.setAttribute('data-theme', 'light'); });
+  window.addEventListener('afterprint', function () { if (beforePrint) set(beforePrint, false); beforePrint = null; });
+  if (!d.hasAttribute('data-embedded')) {
+    var ts = document.querySelectorAll('[data-theme-toggle]');
+    for (var i = 0; i < ts.length; i++) ts[i].hidden = false;
+  }
+  if (d.hasAttribute('data-site')) {
+    var hs = document.querySelectorAll('[data-home-link]');
+    for (var j = 0; j < hs.length; j++) { hs[j].setAttribute('href', 'index.html'); hs[j].hidden = false; }
+  }
+  window.jingduTheme = { get: get, set: set };
+  paint(get());
+}());
 </script>
 </body>
 </html>
